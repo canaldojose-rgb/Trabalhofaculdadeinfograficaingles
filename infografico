@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visão do Ensino Médio - Infográfico Interativo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #2b3a28; /* Verde Lousa */
+            --chalk-white: #fcfcfa;
+            --chalk-yellow: #fdf5c9;
+            --chalk-blue: #d4f1f9;
+            --wood-frame: #5d4037;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            font-family: 'Patrick Hand', cursive;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* O Quadro Negro */
+        .blackboard {
+            width: 95%;
+            max-width: 1200px;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%),
+                url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjMmIzYTI4Ii8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz4KPC9zdmc+'); 
+            border: 20px solid var(--wood-frame);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 50px rgba(0,0,0,0.5);
+            padding: 40px;
+            position: relative;
+            color: var(--chalk-white);
+            overflow: hidden;
+        }
+
+        /* Título */
+        h1 {
+            font-family: 'Fredericka the Great', cursive;
+            text-align: center;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.1);
+            border-bottom: 2px dashed rgba(255,255,255,0.3);
+            padding-bottom: 20px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-top: -15px;
+            margin-bottom: 40px;
+        }
+
+        /* Grid de Tópicos */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            padding: 20px;
+        }
+
+        /* Cartões de Giz */
+        .chalk-card {
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 5px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .chalk-card:hover {
+            border-color: var(--chalk-yellow);
+            transform: scale(1.02) rotate(-1deg);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+
+        .chalk-card h2 {
+            font-family: 'Fredericka the Great', cursive;
+            margin-top: 0;
+            font-size: 1.8rem;
+            color: var(--chalk-yellow);
+        }
+
+        .chalk-card p {
+            font-size: 1.2rem;
+            line-height: 1.4;
+        }
+
+        .icon-draw {
+            font-size: 2rem;
+            float: right;
+            opacity: 0.7;
+        }
+
+        /* Rodapé */
+        .footer-credit {
+            margin-top: 40px;
+            text-align: right;
+            font-size: 1rem;
+            opacity: 0.6;
+        }
+
+        /* Modal / Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--bg-color);
+            border: 4px dashed var(--chalk-white);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-family: 'Fredericka the Great', cursive;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--chalk-yellow);
+        }
+
+        .modal-text {
+            font-size: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .modal-quote {
+            font-style: italic;
+            color: var(--chalk-blue);
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* Botão de Som */
+        .sound-wave {
+            display: inline-block;
+            margin-left: 10px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.5; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="blackboard">
+        <h1>Visão do Ensino Médio</h1>
+        <div class="subtitle">Perspectiva de um Estudante do Ensino Público</div>
+
+        <div class="topic-grid">
+            <div class="chalk-card" onclick="openTopic('interesses')">
+                <span class="icon-draw">★</span>
+                <h2>Interesses</h2>
+                <p>O abismo entre a cultura do aluno e a sala de aula.</p>
+            </div>
+
+            <div class="chalk-card" onclick="openTopic('futuro')">
+                <span class="icon-draw">↗</span>
+                <h2>Visão de Futuro</h2>
+                <p>A escola fornece sonhos ou apenas o básico?</p>
+            </div>
+
+            <div class="chalk-card" onclick="openTopic('cidada')">
+                <span class="icon-draw">🏛</span>
+                <h2>Formação Cidadã</h2>
+                <p>A relação entre estrutura física e formação crítica.</p>
+            </div>
+
+            <div class="chalk-card" onclick="openTopic('relacao')">
+                <span class="icon-draw">🤝</span>
+                <h2>Relação Escolar</h2>
+                <p>O distanciamento entre aluno, docentes e gestão.</p>
+            </div>
+
+            <div class="chalk-card" onclick="openTopic('atratividade')">
+                <span class="icon-draw">⚡</span>
+                <h2>Atratividade</h2>
+                <p>Teoria vs Prática: Onde o engajamento acontece.</p>
+            </div>
+
+            <div class="chalk-card" onclick="openTopic('desafios')">
+                <span class="icon-draw">⚠</span>
+                <h2>Desafios</h2>
+                <p>Infraestrutura, comportamento e tempo.</p>
+            </div>
+        </div>
+
+        <div class="footer-credit">
+            Infográfico: José Everson
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">X</span>
+            <div id="modal-body">
+                </div>
+            <div style="margin-top:20px; font-size: 0.9rem; opacity: 0.7;">
+                🔊 Lendo automaticamente... <span id="sound-indicator"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados extraídos da apresentação
+        const contentData = {
+            'interesses': {
+                title: "Interesses Pessoais",
+                quote: "“Nunca foi abordado.”",
+                text: "Como conseguir engajar o estudante nos assuntos da disciplina sem trazer, indicar ou refletir sobre seus interesses de vida e carga cultural?",
+                speech: "Sobre Interesses. O aluno cita: Nunca foi abordado. A questão levantada é: Como conseguir engajar o estudante nos assuntos da disciplina sem trazer, indicar ou refletir sobre seus interesses de vida e carga cultural?"
+            },
+            'futuro': {
+                title: "Visão de Futuro Profissional",
+                quote: "“[Tenho essa visão] por que eu penso nisso, não porque a escola me fornece...”",
+                text: "A escola fornece a educação básica e geral, mas sem grandiosidade de ascensão profissional.",
+                speech: "Sobre a Visão de Futuro Profissional. O estudante relata que tem essa visão porque pensa nisso sozinho, e não porque a escola fornece. Segundo a análise, a escola fornece a educação básica, mas sem grandiosidade de ascensão."
+            },
+            'cidada': {
+                title: "Formação Cidadã",
+                quote: "Falta de laboratórios, infraestrutura e projetos.",
+                text: "Segundo o entrevistado, uma boa formação cidadã e para o mercado de trabalho só é possível através de uma boa estrutura escolar, algo que não se encontra na sua escola atual.",
+                speech: "Sobre Formação Cidadã. Segundo o entrevistado, uma boa formação cidadã e para o mercado de trabalho só é possível através de uma boa estrutura escolar. Ele relata a falta de laboratórios e projetos na escola atual."
+            },
+            'relacao': {
+                title: "Relação com a Escola",
+                quote: "Sem vínculos.",
+                text: "O aluno relatou não manter relação com nenhuma parte do corpo docente e escolar, incluindo professores, zeladores, diretor e coordenação.",
+                speech: "Sobre a Relação com a Escola. O aluno relatou não manter relação com nenhuma parte do corpo docente e escolar, como professores, zeladores, diretor ou coordenação."
+            },
+            'atratividade': {
+                title: "O que é atrativo?",
+                quote: "“Por quê aí, a gente vê na prática... O que a gente vê na teoria.”",
+                text: "A prática se torna a parte mais atrativa numa aula. Isso se alinha com a visão da prática como forma de imergir o aluno no aprendizado.",
+                speech: "Sobre a Atratividade. A prática se torna a parte mais atrativa numa aula, pois segundo o estudante, é o momento em que se vê na prática o que foi visto na teoria. É uma forma de imersão."
+            },
+            'desafios': {
+                title: "Desafios no Ensino-Aprendizagem",
+                quote: "“Se pudesse mudar algo... mais aulas práticas do que teóricas.”",
+                text: "Os principais desafios citados foram: Comportamento de alguns alunos, falta de 'noção' de professores e falta de tempo devido a trabalho e projetos culturais.",
+                speech: "Sobre os Desafios no Ensino-Aprendizagem. O aluno disse que se pudesse mudar algo, teria mais aulas práticas. Outros problemas incluem o comportamento de alunos, a falta de noção de alguns professores e a falta de tempo devido ao trabalho."
+            }
+        };
+
+        const synth = window.speechSynthesis;
+        let currentUtterance = null;
+
+        function getFemaleVoice() {
+            const voices = synth.getVoices();
+            // Tenta encontrar voz em PT-BR Feminina (Google ou Microsoft)
+            // Prioriza vozes que costumam ser femininas ou naturais
+            let selectedVoice = voices.find(voice => 
+                voice.lang === 'pt-BR' && (voice.name.includes('Google') || voice.name.includes('Luciana') || voice.name.includes('Joana'))
+            );
+            
+            // Fallback para qualquer voz PT-BR
+            if (!selectedVoice) {
+                selectedVoice = voices.find(voice => voice.lang === 'pt-BR');
+            }
+            return selectedVoice;
+        }
+
+        function openTopic(key) {
+            const data = contentData[key];
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modal-body');
+            const indicator = document.getElementById('sound-indicator');
+
+            // Preencher HTML
+            modalBody.innerHTML = `
+                <h2 style="font-family: 'Fredericka the Great', cursive; color: #fdf5c9;">${data.title}</h2>
+                <span class="modal-quote">${data.quote}</span>
+                <p class="modal-text">${data.text}</p>
+            `;
+
+            modal.style.display = 'flex';
+            indicator.classList.add('sound-wave');
+            indicator.textContent = "🔈";
+
+            // Configurar Fala
+            speakText(data.speech);
+        }
+
+        function speakText(text) {
+            // Cancela fala anterior se houver
+            if (synth.speaking) {
+                synth.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voice = getFemaleVoice();
+            
+            if (voice) utterance.voice = voice;
+            
+            utterance.rate = 1.0; // Velocidade natural
+            utterance.pitch = 1.1; // Levemente mais agudo para soar feminino/jovem
+
+            utterance.onend = () => {
+                const indicator = document.getElementById('sound-indicator');
+                indicator.classList.remove('sound-wave');
+                indicator.textContent = "Concluído";
+            };
+
+            synth.speak(utterance);
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            if (synth.speaking) {
+                synth.cancel(); // Para o áudio ao fechar
+            }
+        }
+
+        // Carregar vozes (necessário para alguns navegadores carregarem a lista assincronamente)
+        window.speechSynthesis.onvoiceschanged = getFemaleVoice;
+
+    </script>
+</body>
+</html>
